@@ -1,6 +1,6 @@
 {
   "name": "portpeek-cli",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "See which processes are listening on your local ports, and stop them without remembering kill commands.",
   "type": "module",
   "bin": {
