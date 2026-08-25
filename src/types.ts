@@ -3,6 +3,8 @@ export type Warning = {
   message: string;
 };
 
+export type StopAdvice = 'ok' | 'risky' | 'no';
+
 export type RawListener = {
   port: number;
   address: string;
@@ -10,6 +12,7 @@ export type RawListener = {
   process: string | null;
   command: string | null;
   cwd: string | null;
+  service: string | null;
 };
 
 export type Listener = {
@@ -20,6 +23,9 @@ export type Listener = {
   command: string | null;
   cwd: string | null;
   project: string;
+  service: string | null;
+  stop: StopAdvice;
+  stopReason: string;
 };
 
 export type DiscoverResult = {

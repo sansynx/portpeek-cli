@@ -41,7 +41,7 @@ Usage:
 
 Options:
   -j, --json     JSON output
-  -a, --all      Include Windows system services in the TUI
+  -a, --all      Include hidden system processes in the TUI
   -y, --yes      Don't confirm --stop
       --ascii    Avoid Unicode glyphs
   -h, --help     Show this help
@@ -56,5 +56,7 @@ Keys (interactive):
   r           Refresh
   a           Toggle system processes
   q           Quit
+
+Windows, macOS, and Linux. The right port commands are chosen for your OS.
 `;
 }

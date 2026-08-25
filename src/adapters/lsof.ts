@@ -62,6 +62,7 @@ export async function listViaLsof(): Promise<AdapterResult> {
     process: s.process,
     command: s.pid !== null ? (cmdMap.get(s.pid) ?? s.process) : s.process,
     cwd: s.pid !== null ? (cwdMap.get(s.pid) ?? null) : null,
+    service: null,
   }));
 
   return { listeners, warnings };

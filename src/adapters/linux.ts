@@ -2,7 +2,7 @@ import { readdir, readFile, readlink } from 'node:fs/promises';
 import { runSoft } from '../exec.js';
 import type { AdapterResult, PortAdapter, RawListener, Warning } from '../types.js';
 import { listViaLsof } from './lsof.js';
-import { parseProcNet, parseSs } from './parse.js';
+import { parseProcNet, parseSs, parseSystemdCgroup } from './parse.js';
 
 export const linuxAdapter: PortAdapter = {
   async listListeners(): Promise<AdapterResult> {
@@ -85,6 +85,7 @@ async function listFromProc(): Promise<AdapterResult> {
       process: info?.process ?? null,
       command: info?.command ?? null,
       cwd: info?.cwd ?? null,
+      service: info?.service ?? null,
     });
   }
 
@@ -93,15 +94,18 @@ async function listFromProc(): Promise<AdapterResult> {
 
 async function loadProcMeta(
   pids: number[],
-): Promise<Map<number, { process: string | null; command: string | null; cwd: string | null }>> {
+): Promise<
+  Map<number, { process: string | null; command: string | null; cwd: string | null; service: string | null }>
+> {
   const out = new Map<
     number,
-    { process: string | null; command: string | null; cwd: string | null }
+    { process: string | null; command: string | null; cwd: string | null; service: string | null }
   >();
   await mapPool(pids, 16, async (pid) => {
     let processName: string | null = null;
     let command: string | null = null;
     let cwd: string | null = null;
+    let service: string | null = null;
     try {
       processName = (await readFile(`/proc/${pid}/comm`, 'utf8')).trim() || null;
     } catch {
@@ -119,7 +123,12 @@ async function loadProcMeta(
     } catch {
       cwd = null;
     }
-    out.set(pid, { process: processName, command, cwd });
+    try {
+      service = parseSystemdCgroup(await readFile(`/proc/${pid}/cgroup`, 'utf8'));
+    } catch {
+      service = null;
+    }
+    out.set(pid, { process: processName, command, cwd, service });
   });
   return out;
 }
@@ -154,6 +163,7 @@ function socketsToResult(
     process: s.process,
     command: s.process,
     cwd: null,
+    service: null,
   }));
   return { listeners, warnings };
 }

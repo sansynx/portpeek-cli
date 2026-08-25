@@ -48,6 +48,10 @@ async function handleStop(port: number, yes: boolean, json: boolean): Promise<vo
   }
 
   for (const listener of unique) {
+    if (listener.stop === 'no') {
+      writeError(json, 'REFUSED', listener.stopReason, { port, pid: listener.pid, stop: listener.stop });
+      return;
+    }
     const blocked = stopGuard(listener.pid);
     if (blocked) {
       writeError(json, 'REFUSED', blocked, { port, pid: listener.pid });
@@ -59,7 +63,11 @@ async function handleStop(port: number, yes: boolean, json: boolean): Promise<vo
     const summary = unique
       .map((l) => `${displayProcessName(l.process)} (pid ${l.pid ?? '-'})`)
       .join(', ');
-    const ok = await confirm(`Stop ${summary} on port ${port}? [y/N] `);
+    const risky = unique.find((l) => l.stop === 'risky');
+    const question = risky
+      ? `Risky: ${risky.stopReason}\nStop ${summary} on port ${port} anyway? [y/N] `
+      : `Stop ${summary} on port ${port}? [y/N] `;
+    const ok = await confirm(question);
     if (!ok) {
       writeError(json, 'ABORTED', 'Stop cancelled. Pass --yes to skip this prompt.');
       return;

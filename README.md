@@ -8,6 +8,14 @@ npx portpeek-cli
 
 That opens an interactive table. Move with the arrow keys, press Enter for details, `s` to stop, `o` to open, `q` to quit.
 
+The `STOP` column tells you whether it is a good idea to kill that process:
+
+- `ok` development processes you likely started
+- `risky` system or shared services. Stopping them can break other software
+- `no` critical OS processes. portpeek will refuse to stop these
+
+Risky rows ask you to confirm with the default on No. `no` rows cannot be stopped.
+
 Site: [sansynx.github.io/portpeek](https://sansynx.github.io/portpeek/)
 
 The npm package is [`portpeek-cli`](https://www.npmjs.com/package/portpeek-cli) because `portpeek` was already taken. Source is at [`sansynx/portpeek-cli`](https://github.com/sansynx/portpeek-cli).
@@ -50,7 +58,7 @@ portpeek-cli --help
 | `o` | Open localhost |
 | `c` | Copy URL |
 | `r` | Refresh |
-| `a` | Show Windows system processes |
+| `a` | Show hidden system processes |
 | `q` | Quit |
 
 ### JSON
@@ -66,7 +74,10 @@ portpeek-cli --help
       "process": "node",
       "command": "node server.js",
       "cwd": "/Users/you/projects/app",
-      "project": "~/projects/app"
+      "project": "~/projects/app",
+      "service": null,
+      "stop": "ok",
+      "stopReason": "Looks like a development process. Safe to stop if you started it."
     }
   ],
   "warnings": []
@@ -75,7 +86,7 @@ portpeek-cli --help
 
 Permission problems show up in `warnings`. The command still exits successfully if it could list anything.
 
-macOS, Windows, and Linux. Zero production dependencies.
+macOS, Windows, and Linux. portpeek picks the right port commands for each OS. Zero production dependencies.
 
 ## Development
 

@@ -1,7 +1,9 @@
-import { dim, gray, green, inverse, yellow } from './color.js';
+import { asciiBanner } from './banner.js';
+import { bold, dim, gray, green, inverse, red, yellow } from './color.js';
 import { pad, truncate, visibleLength } from './format.js';
 import { displayProcessName, localhostUrl } from './project.js';
 import type { Listener } from './types.js';
+import type { StopAdvice } from './stopAdvice.js';
 
 export type Glyphs = {
   dot: string;
@@ -63,16 +65,19 @@ export function renderList(opts: {
     pad('PORT', cols.port, 'right'),
     pad('PROCESS', cols.process),
     pad('PID', cols.pid, 'right'),
-    pad('PROJECT', cols.project),
+    pad('STOP', cols.stop),
   ].join('   ');
   const rule = opts.glyphs.line.repeat(Math.min(width, visibleLength(header) + 2));
+  const banner = asciiBanner(width, opts.height);
 
-  const lines: string[] = ['', ` ${dim(header)}`, ` ${gray(rule)}`];
+  const lines: string[] = ['', ...banner.map((line) => bold(line)), ` ${dim("see what's on your ports")}`, ''];
+  lines.push(` ${dim(header)}`, ` ${gray(rule)}`);
 
   if (opts.listeners.length === 0) {
     lines.push('', ` ${dim('No listening TCP ports found.')}`);
   } else {
-    const bodyHeight = Math.max(1, opts.height - 8);
+    const used = lines.length + 3;
+    const bodyHeight = Math.max(1, opts.height - used);
     const { start, end } = windowRange(opts.listeners.length, opts.selected, bodyHeight);
     for (let i = start; i < end; i += 1) {
       lines.push(renderRow(opts.listeners[i], i === opts.selected, cols, opts.glyphs, width));
@@ -115,6 +120,7 @@ export function renderDetails(opts: {
     ['Directory', listener.cwd || listener.project || '-'],
     ['Address', listener.addresses.join(', ') || '-'],
     ['URL', localhostUrl(listener.port)],
+    ['Stop', `${listener.stop}  ${listener.stopReason}`],
   ];
 
   const lines = [
@@ -157,6 +163,15 @@ export function renderConfirm(opts: {
     ` ${gray(rule)}`,
     '',
     ` ${dim('Sends a graceful stop first, then force-kills if needed.')}`,
+    ...(listener.stop === 'risky'
+      ? [` ${yellow(truncate(`Risky: ${listener.stopReason}`, Math.max(20, opts.width - 2)))}`]
+      : []),
+    ...(process.platform === 'win32'
+      ? [` ${dim('Windows services need an elevated terminal.')}`]
+      : []),
+    ...(process.platform === 'linux'
+      ? [` ${dim('Systemd services may need sudo.')}`]
+      : []),
     '',
     optionRow('Yes, stop it', opts.yes, opts.glyphs),
     optionRow('No, go back', !opts.yes, opts.glyphs),
@@ -176,32 +191,39 @@ function columnWidths(width: number): {
   port: number;
   process: number;
   pid: number;
-  project: number;
+  stop: number;
 } {
   const port = 5;
   const pid = 7;
-  const process = Math.min(16, Math.max(10, Math.floor(width * 0.22)));
-  const used = port + process + pid + 10;
-  const project = Math.max(8, width - used);
-  return { port, process, pid, project };
+  const stop = 6;
+  const process = Math.min(28, Math.max(12, width - port - pid - stop - 16));
+  return { port, process, pid, stop };
+}
+
+function stopColor(advice: StopAdvice, text: string): string {
+  if (advice === 'ok') return green(text);
+  if (advice === 'no') return red(text);
+  return yellow(text);
 }
 
 function renderRow(
   listener: Listener,
   selected: boolean,
-  cols: { port: number; process: number; pid: number; project: number },
+  cols: { port: number; process: number; pid: number; stop: number },
   glyphs: Glyphs,
   width: number,
 ): string {
   const proc = `${glyphs.dot} ${displayProcessName(listener.process)}`;
+  const stop = pad(listener.stop, cols.stop);
   const row = [
     pad(String(listener.port), cols.port, 'right'),
     pad(proc, cols.process),
     pad(listener.pid === null ? '-' : String(listener.pid), cols.pid, 'right'),
-    pad(listener.project, cols.project),
+    selected ? stop : stopColor(listener.stop, stop),
   ].join('   ');
-  const text = ` ${truncate(row, width - 1)}`;
-  return selected ? inverse(text.padEnd(Math.min(width, 80))) : text;
+  const text = ` ${row}`;
+  const clipped = visibleLength(text) > width ? text.slice(0, Math.max(0, width)) : text;
+  return selected ? inverse(clipped.padEnd(width)) : clipped;
 }
 
 function windowRange(length: number, selected: number, height: number): { start: number; end: number } {

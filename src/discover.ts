@@ -1,5 +1,6 @@
 import { getAdapter } from './adapters/index.js';
 import { inferDirFromCommand, projectLabel, stripExe } from './project.js';
+import { stopHint } from './stopAdvice.js';
 import type { DiscoverResult, Listener, RawListener, Warning } from './types.js';
 
 export async function discover(): Promise<DiscoverResult> {
@@ -26,7 +27,9 @@ export function mergeListeners(
       existing.process = existing.process ?? (item.process ? stripExe(item.process) : null);
       existing.command = existing.command ?? item.command;
       existing.cwd = existing.cwd ?? item.cwd;
+      existing.service = existing.service ?? item.service;
       existing.project = projectLabel(existing);
+      applyStopHint(existing);
       continue;
     }
 
@@ -38,12 +41,16 @@ export function mergeListeners(
       command: item.command,
       cwd: item.cwd,
       project: '-',
+      service: item.service,
+      stop: 'risky',
+      stopReason: '',
     };
     if (!listener.cwd) {
       const inferred = inferDirFromCommand(listener.command);
       if (inferred) listener.cwd = inferred;
     }
     listener.project = projectLabel(listener);
+    applyStopHint(listener);
     map.set(key, listener);
   }
 
@@ -53,6 +60,12 @@ export function mergeListeners(
   });
 
   return { listeners, warnings };
+}
+
+function applyStopHint(listener: Listener): void {
+  const hint = stopHint(listener);
+  listener.stop = hint.advice;
+  listener.stopReason = hint.reason;
 }
 
 function normalizeAddress(address: string): string {

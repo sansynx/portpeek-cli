@@ -130,6 +130,42 @@ export function parseTasklistCsv(text: string): Map<number, string> {
   return names;
 }
 
+export type TasklistServiceRow = {
+  image: string;
+  pid: number;
+  services: string[];
+};
+
+export function parseTasklistSvcCsv(text: string): TasklistServiceRow[] {
+  const rows: TasklistServiceRow[] = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.toLowerCase().startsWith('"image name"')) continue;
+    if (/^INFO:/i.test(line) || /No tasks are running/i.test(line)) continue;
+    const cols = parseCsvLine(line);
+    if (cols.length < 3) continue;
+    const pid = Number(cols[1]);
+    if (!Number.isInteger(pid) || pid <= 0) continue;
+    const svc = cols[2]?.trim() ?? '';
+    const services =
+      !svc || svc === 'N/A' ? [] : svc.split(',').map((name) => name.trim()).filter(Boolean);
+    rows.push({ image: cols[0], pid, services });
+  }
+  return rows;
+}
+
+export function parseSystemdCgroup(text: string): string | null {
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const unified = /^0::(.*)$/.exec(line);
+    const path = unified ? unified[1] : line.replace(/^\d+:[^:]*:/, '');
+    const system = /\/system\.slice\/([^/]+)/.exec(path);
+    if (system) return system[1];
+  }
+  return null;
+}
+
 export function parseWmicProcess(text: string): Map<
   number,
   { name: string | null; command: string | null; executablePath: string | null }

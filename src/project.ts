@@ -15,6 +15,13 @@ const SYSTEM_PROCESS_NAMES = new Set([
   'lsm',
   'memory compression',
   'secure system',
+  'launchd',
+  'kernel_task',
+  'windowserver',
+  'loginwindow',
+  'systemd',
+  'init',
+  'kthreadd',
 ]);
 
 const SCRIPT_EXT = /\.(js|mjs|cjs|ts|tsx|jsx|py|rb|php|jar|exe)$/i;
@@ -64,7 +71,9 @@ export function projectLabel(listener: Pick<RawListener, 'cwd' | 'command' | 'pr
 export function isSystemListener(listener: {
   pid: number | null;
   process: string | null;
+  stop?: string;
 }): boolean {
+  if (listener.stop === 'no') return true;
   if (listener.pid === 0 || listener.pid === 4) return true;
   const name = (listener.process ?? '').toLowerCase();
   if (!name) return false;

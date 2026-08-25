@@ -26,6 +26,9 @@ export function serializeListener(listener: Listener) {
     command: listener.command,
     cwd: listener.cwd,
     project: listener.project,
+    service: listener.service,
+    stop: listener.stop,
+    stopReason: listener.stopReason,
   };
 }
 

@@ -10,6 +10,7 @@ import {
   renderList,
   supportsUnicode,
 } from './render.js';
+import { runSnakeLoader } from './snake.js';
 import { stopGuard, stopProcess } from './stop.js';
 import type { DiscoverResult, Listener } from './types.js';
 
@@ -33,6 +34,7 @@ export async function runTui(options: { all: boolean; ascii: boolean }): Promise
   let screen: Screen = 'list';
   let toast: string | null = null;
   let busy = false;
+  let booted = false;
 
   const restore = setupTerminal();
 
@@ -52,6 +54,7 @@ export async function runTui(options: { all: boolean; ascii: boolean }): Promise
   }
 
   function paint(): void {
+    if (!booted) return;
     const width = stdout.columns ?? 80;
     const height = stdout.rows ?? 24;
     const hidden =
@@ -107,6 +110,11 @@ export async function runTui(options: { all: boolean; ascii: boolean }): Promise
   }
 
   async function doStop(listener: Listener): Promise<void> {
+    if (listener.stop === 'no') {
+      toast = listener.stopReason;
+      screen = 'details';
+      return;
+    }
     const blocked = stopGuard(listener.pid);
     if (blocked) {
       toast = blocked;
@@ -129,6 +137,7 @@ export async function runTui(options: { all: boolean; ascii: boolean }): Promise
   }
 
   async function onKey(key: string): Promise<void> {
+    if (!booted && key !== '\x03' && key !== 'q' && key !== 'Q') return;
     if (busy) return;
     if (key === '\x03' || key === 'q' || key === 'Q') {
       cleanup();
@@ -172,12 +181,20 @@ export async function runTui(options: { all: boolean; ascii: boolean }): Promise
         else if (chosen === 'Copy URL') await doCopy(localhostUrl(listener.port), 'URL');
         else if (chosen === 'Copy port') await doCopy(String(listener.port), 'port');
         else if (chosen === 'Stop process') {
-          screen = 'confirm';
-          confirmYes = true;
+          if (listener.stop === 'no') {
+            toast = listener.stopReason;
+          } else {
+            screen = 'confirm';
+            confirmYes = listener.stop === 'ok';
+          }
         }
       } else if (key === 's') {
-        screen = 'confirm';
-        confirmYes = true;
+        if (listener.stop === 'no') {
+          toast = listener.stopReason;
+        } else {
+          screen = 'confirm';
+          confirmYes = listener.stop === 'ok';
+        }
       } else if (key === 'o') await doOpen(listener);
       else if (key === 'c') await doCopy(localhostUrl(listener.port), 'URL');
       paint();
@@ -194,8 +211,12 @@ export async function runTui(options: { all: boolean; ascii: boolean }): Promise
       }
     } else if (key === 's') {
       if (current()) {
-        screen = 'confirm';
-        confirmYes = true;
+        if (current()!.stop === 'no') {
+          toast = current()!.stopReason;
+        } else {
+          screen = 'confirm';
+          confirmYes = current()!.stop === 'ok';
+        }
       }
     } else if (key === 'o') {
       if (current()) await doOpen(current()!);
@@ -257,8 +278,9 @@ export async function runTui(options: { all: boolean; ascii: boolean }): Promise
   stdout.on('resize', paint);
 
   try {
-    stdout.write('Loading…');
-    await reload();
+    const loading = reload();
+    await runSnakeLoader(loading, stdout, ascii);
+    booted = true;
     paint();
   } catch (err) {
     restore();

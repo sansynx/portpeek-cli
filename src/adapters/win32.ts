@@ -1,6 +1,6 @@
 import { run, runSoft } from '../exec.js';
 import type { AdapterResult, PortAdapter, RawListener, Warning } from '../types.js';
-import { parseCimJson, parseNetstat, parseTasklistCsv } from './parse.js';
+import { parseCimJson, parseNetstat, parseTasklistCsv, parseTasklistSvcCsv } from './parse.js';
 
 const ENRICH = /^(node|bun|deno|pythonw?|ruby|php|java|perl|pwsh|powershell)/i;
 
@@ -24,6 +24,7 @@ export const win32Adapter: PortAdapter = {
 
     const sockets = parseNetstat(netstat.stdout);
     const names = await loadTasklist();
+    const services = await loadServices();
     const enrichPids = [
       ...new Set(
         sockets
@@ -37,6 +38,7 @@ export const win32Adapter: PortAdapter = {
     const listeners: RawListener[] = sockets.map((s) => {
       const info = s.pid !== null ? details.get(s.pid) : undefined;
       const processName = info?.name ?? (s.pid !== null ? names.get(s.pid) ?? null : null);
+      const svc = s.pid !== null ? services.get(s.pid) ?? [] : [];
       return {
         port: s.port,
         address: s.address,
@@ -44,6 +46,7 @@ export const win32Adapter: PortAdapter = {
         process: processName,
         command: info?.command ?? processName,
         cwd: null,
+        service: svc.length > 0 ? svc.join(',') : null,
       };
     });
 
@@ -60,6 +63,16 @@ async function loadTasklist(): Promise<Map<number, string>> {
   const result = await runSoft('tasklist', ['/FO', 'CSV', '/NH'], { timeoutMs: 5000 });
   if (!result?.stdout) return new Map();
   return parseTasklistCsv(result.stdout);
+}
+
+async function loadServices(): Promise<Map<number, string[]>> {
+  const result = await runSoft('tasklist', ['/SVC', '/FO', 'CSV', '/NH'], { timeoutMs: 5000 });
+  if (!result?.stdout) return new Map();
+  const map = new Map<number, string[]>();
+  for (const row of parseTasklistSvcCsv(result.stdout)) {
+    map.set(row.pid, row.services);
+  }
+  return map;
 }
 
 async function loadCim(
