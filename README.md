@@ -6,23 +6,23 @@ See which processes are listening on your local ports. Open one, copy the URL, o
 npx portpeek-cli
 ```
 
-That opens an interactive table. Move with the arrow keys, press Enter for details, `s` to stop, `o` to open, `q` to quit.
+That opens an interactive table. A short snake animation runs while ports are scanned. Then you get PORT, PROCESS, PID, and STOP.
 
-The `STOP` column tells you whether it is a good idea to kill that process:
+Move with the arrow keys, press Enter for details, `s` to stop, `o` to open, `q` to quit.
+
+## STOP column
 
 - `ok` development processes you likely started
 - `risky` system or shared services. Stopping them can break other software
 - `no` critical OS processes. portpeek will refuse to stop these
 
-Risky rows ask you to confirm with the default on No. `no` rows cannot be stopped.
+Risky rows ask you to confirm, with the default on No. `no` rows cannot be stopped.
 
-Site: [sansynx.github.io/portpeek](https://sansynx.github.io/portpeek/)
-
-The npm package is [`portpeek-cli`](https://www.npmjs.com/package/portpeek-cli) because `portpeek` was already taken. Source is at [`sansynx/portpeek-cli`](https://github.com/sansynx/portpeek-cli).
+Windows services (like Cloudflared) need an elevated terminal. Linux systemd services may need `sudo`.
 
 ## Install
 
-Node.js 18 or newer.
+Node.js 18 or newer. Windows, macOS, and Linux. portpeek picks the right port commands for your OS.
 
 ```bash
 npx portpeek-cli
@@ -34,6 +34,11 @@ Or install it globally:
 npm install -g portpeek-cli
 portpeek-cli
 ```
+
+The npm package is [`portpeek-cli`](https://www.npmjs.com/package/portpeek-cli) because `portpeek` was already taken.
+
+Site: [sansynx.github.io/portpeek](https://sansynx.github.io/portpeek/)
+Source: [sansynx/portpeek-cli](https://github.com/sansynx/portpeek-cli)
 
 ## Usage
 
@@ -86,7 +91,7 @@ portpeek-cli --help
 
 Permission problems show up in `warnings`. The command still exits successfully if it could list anything.
 
-macOS, Windows, and Linux. portpeek picks the right port commands for each OS. Zero production dependencies.
+Zero production dependencies.
 
 ## Development
 
