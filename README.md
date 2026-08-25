@@ -3,7 +3,7 @@
 See which processes are listening on your local ports. Open one, copy the URL, or stop it. You do not need `lsof`, `netstat`, or `kill`.
 
 ```bash
-npx portpeek-cli
+npx portpeek-cli@latest
 ```
 
 That opens an interactive table. A short snake animation runs while ports are scanned. Then you get PORT, PROCESS, PID, and STOP.
@@ -25,7 +25,7 @@ Windows services (like Cloudflared) need an elevated terminal. Linux systemd ser
 Node.js 18 or newer. Windows, macOS, and Linux. portpeek picks the right port commands for your OS.
 
 ```bash
-npx portpeek-cli
+npx portpeek-cli@latest
 ```
 
 Or install it globally:
