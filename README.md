@@ -6,7 +6,7 @@ See which processes are listening on your local ports. Open one, copy the URL, o
 npx portpeek-cli@latest
 ```
 
-That opens an interactive table. A short snake animation runs while ports are scanned. Then you get PORT, PROCESS, PID, and STOP.
+That opens an interactive table. A short snake animation runs while ports are scanned, then the portpeek banner and the table show up: PORT, PROCESS, PID, and STOP.
 
 Move with the arrow keys, press Enter for details, `s` to stop, `o` to open, `q` to quit.
 
@@ -31,11 +31,11 @@ npx portpeek-cli@latest
 Or install it globally:
 
 ```bash
-npm install -g portpeek-cli
+npm install -g portpeek-cli@latest
 portpeek-cli
 ```
 
-The npm package is [`portpeek-cli`](https://www.npmjs.com/package/portpeek-cli) because `portpeek` was already taken.
+Latest on npm is [`portpeek-cli@0.1.3`](https://www.npmjs.com/package/portpeek-cli). The npm name is `portpeek-cli` because `portpeek` was already taken.
 
 Site: [sansynx.github.io/portpeek](https://sansynx.github.io/portpeek/)
 Source: [sansynx/portpeek-cli](https://github.com/sansynx/portpeek-cli)
