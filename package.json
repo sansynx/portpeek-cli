@@ -1,0 +1,44 @@
+{
+  "name": "portpeek-cli",
+  "version": "0.1.0",
+  "description": "See which processes are listening on your local ports, and stop them without remembering kill commands.",
+  "type": "module",
+  "bin": {
+    "portpeek-cli": "./dist/cli.js"
+  },
+  "main": "./dist/cli.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "ports",
+    "cli",
+    "process",
+    "listen",
+    "devtool"
+  ],
+  "homepage": "https://sansynx.github.io/portpeek/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sansynx/portpeek-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sansynx/portpeek-cli/issues"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  }
+}

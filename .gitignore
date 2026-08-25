@@ -1,0 +1,14 @@
+node_modules/
+dist/
+web/
+coverage/
+.env
+.env.*
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.test.ts
+*.test.js
+.burr/
+.cursor/
