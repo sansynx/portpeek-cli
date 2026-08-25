@@ -35,7 +35,7 @@ npm install -g portpeek-cli@latest
 portpeek-cli
 ```
 
-Latest on npm is [`portpeek-cli@0.1.3`](https://www.npmjs.com/package/portpeek-cli). The npm name is `portpeek-cli` because `portpeek` was already taken.
+Latest on npm is [`portpeek-cli@0.1.3`](https://www.npmjs.com/package/portpeek-cli).
 
 Site: [sansynx.github.io/portpeek](https://sansynx.github.io/portpeek/)
 Source: [sansynx/portpeek-cli](https://github.com/sansynx/portpeek-cli)
@@ -103,4 +103,4 @@ node dist/cli.js --json
 
 ## License
 
-MIT
+[MIT](LICENSE)
