@@ -22,7 +22,6 @@ export type Listener = {
   process: string | null;
   command: string | null;
   cwd: string | null;
-  project: string;
   service: string | null;
   stop: StopAdvice;
   stopReason: string;

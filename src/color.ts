@@ -8,7 +8,6 @@ export const ansi = {
   red: '\x1b[31m',
   green: '\x1b[32m',
   yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
   gray: '\x1b[90m',
 };
 
@@ -23,10 +22,6 @@ export function bold(text: string): string {
 
 export function dim(text: string): string {
   return paint(ansi.dim, text);
-}
-
-export function cyan(text: string): string {
-  return paint(ansi.cyan, text);
 }
 
 export function green(text: string): string {

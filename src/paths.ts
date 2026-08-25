@@ -1,18 +1,4 @@
-import os from 'node:os';
 import path from 'node:path';
-
-export function tildePath(input: string, home = os.homedir()): string {
-  if (!input) return input;
-  const normalized = normalizePath(input);
-  const homeNorm = normalizePath(home);
-  if (!homeNorm) return input;
-  if (normalized === homeNorm) return '~';
-  const prefix = homeNorm.endsWith('/') ? homeNorm : `${homeNorm}/`;
-  if (normalized.startsWith(prefix)) {
-    return `~/${normalized.slice(prefix.length)}`;
-  }
-  return input;
-}
 
 export function normalizePath(input: string): string {
   return input.replaceAll('\\', '/').replace(/\/+$/, '') || '/';

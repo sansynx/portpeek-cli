@@ -117,7 +117,7 @@ export function renderDetails(opts: {
     ['Process', displayProcessName(listener.process)],
     ['PID', listener.pid === null ? '-' : String(listener.pid)],
     ['Command', listener.command || '-'],
-    ['Directory', listener.cwd || listener.project || '-'],
+    ['Directory', listener.cwd || '-'],
     ['Address', listener.addresses.join(', ') || '-'],
     ['URL', localhostUrl(listener.port)],
     ['Stop', `${listener.stop}  ${listener.stopReason}`],

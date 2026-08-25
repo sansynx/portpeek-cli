@@ -79,7 +79,6 @@ portpeek-cli --help
       "process": "node",
       "command": "node server.js",
       "cwd": "/Users/you/projects/app",
-      "project": "~/projects/app",
       "service": null,
       "stop": "ok",
       "stopReason": "Looks like a development process. Safe to stop if you started it."

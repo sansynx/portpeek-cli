@@ -1,4 +1,3 @@
-import { displayProcessName } from './project.js';
 import type { DiscoverResult, Listener } from './types.js';
 
 export function toJson(result: DiscoverResult): string {
@@ -25,7 +24,6 @@ export function serializeListener(listener: Listener) {
     process: listener.process,
     command: listener.command,
     cwd: listener.cwd,
-    project: listener.project,
     service: listener.service,
     stop: listener.stop,
     stopReason: listener.stopReason,
@@ -48,9 +46,4 @@ export function pad(text: string, width: number, align: 'left' | 'right' = 'left
 
 export function visibleLength(text: string): number {
   return text.replace(/\x1b\[[0-9;]*m/g, '').length;
-}
-
-export function processColumn(listener: Listener, unicode: boolean): string {
-  const mark = unicode ? '●' : '*';
-  return `${mark} ${displayProcessName(listener.process)}`;
 }

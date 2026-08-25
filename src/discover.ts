@@ -1,5 +1,5 @@
 import { getAdapter } from './adapters/index.js';
-import { inferDirFromCommand, projectLabel, stripExe } from './project.js';
+import { inferDirFromCommand, stripExe } from './project.js';
 import { stopHint } from './stopAdvice.js';
 import type { DiscoverResult, Listener, RawListener, Warning } from './types.js';
 
@@ -28,7 +28,6 @@ export function mergeListeners(
       existing.command = existing.command ?? item.command;
       existing.cwd = existing.cwd ?? item.cwd;
       existing.service = existing.service ?? item.service;
-      existing.project = projectLabel(existing);
       applyStopHint(existing);
       continue;
     }
@@ -40,7 +39,6 @@ export function mergeListeners(
       process: item.process ? stripExe(item.process) : null,
       command: item.command,
       cwd: item.cwd,
-      project: '-',
       service: item.service,
       stop: 'risky',
       stopReason: '',
@@ -49,7 +47,6 @@ export function mergeListeners(
       const inferred = inferDirFromCommand(listener.command);
       if (inferred) listener.cwd = inferred;
     }
-    listener.project = projectLabel(listener);
     applyStopHint(listener);
     map.set(key, listener);
   }

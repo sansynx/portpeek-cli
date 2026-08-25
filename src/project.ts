@@ -1,5 +1,4 @@
-import { dirnameOf, looksLikeSystemPath, tildePath } from './paths.js';
-import type { RawListener } from './types.js';
+import { dirnameOf, looksLikeSystemPath } from './paths.js';
 
 const SYSTEM_PROCESS_NAMES = new Set([
   'system',
@@ -59,13 +58,6 @@ export function inferDirFromCommand(command: string | null): string | null {
   const dir = SCRIPT_EXT.test(chosen) ? dirnameOf(chosen) : chosen;
   if (/^[A-Za-z]:[\\/]?$/.test(dir) || dir === '/' || dir === '.') return null;
   return dir;
-}
-
-export function projectLabel(listener: Pick<RawListener, 'cwd' | 'command' | 'process'>): string {
-  if (listener.cwd) return tildePath(listener.cwd);
-  const fromCommand = inferDirFromCommand(listener.command);
-  if (fromCommand) return tildePath(fromCommand);
-  return '-';
 }
 
 export function isSystemListener(listener: {

@@ -166,27 +166,6 @@ export function parseSystemdCgroup(text: string): string | null {
   return null;
 }
 
-export function parseWmicProcess(text: string): Map<
-  number,
-  { name: string | null; command: string | null; executablePath: string | null }
-> {
-  const out = new Map<
-    number,
-    { name: string | null; command: string | null; executablePath: string | null }
-  >();
-  const rows = parseCsvTable(text);
-  for (const row of rows) {
-    const pid = Number(row.ProcessId ?? row.PID ?? '');
-    if (!Number.isInteger(pid) || pid <= 0) continue;
-    out.set(pid, {
-      name: emptyToNull(row.Name ?? row.Caption),
-      command: emptyToNull(row.CommandLine),
-      executablePath: emptyToNull(row.ExecutablePath),
-    });
-  }
-  return out;
-}
-
 export function parseCimJson(text: string): Map<
   number,
   { name: string | null; command: string | null; executablePath: string | null }
@@ -343,29 +322,6 @@ export function parseCsvLine(line: string): string[] {
   }
   out.push(cur);
   return out;
-}
-
-function parseCsvTable(text: string): Array<Record<string, string>> {
-  const lines = text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (lines.length < 2) return [];
-  let headerIndex = 0;
-  while (headerIndex < lines.length && !lines[headerIndex].includes(',')) {
-    headerIndex += 1;
-  }
-  const header = parseCsvLine(lines[headerIndex] ?? '').map((h) => h.replace(/^\uFEFF/, ''));
-  const rows: Array<Record<string, string>> = [];
-  for (const line of lines.slice(headerIndex + 1)) {
-    const cols = parseCsvLine(line);
-    const row: Record<string, string> = {};
-    for (let i = 0; i < header.length; i += 1) {
-      row[header[i]] = cols[i] ?? '';
-    }
-    rows.push(row);
-  }
-  return rows;
 }
 
 function emptyToNull(value: string | null | undefined): string | null {
